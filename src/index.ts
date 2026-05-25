@@ -34,6 +34,13 @@ const SETTINGS_SCHEMA: SettingSchemaDesc[] = [
   },
   {
     default: false,
+    description: "Write completion date as plain text instead of a page link. Enables correct sorting in advanced queries.",
+    title: "Plain text date (no brackets)?",
+    key: "plainTextDate",
+    type: "boolean",
+  },
+  {
+    default: false,
     description: "Include time when completing tasks.",
     title: "Include time?",
     key: "includeTime",
@@ -46,7 +53,6 @@ const SETTINGS_SCHEMA: SettingSchemaDesc[] = [
     key: "completedTimeProperty",
     type: "string",
   },
-
   {
     default: "HH:mm",
     description:
@@ -137,7 +143,10 @@ function main() {
         const userConfigs = await logseq.App.getUserConfigs();
         let preferredDateFormat = userConfigs.preferredDateFormat;
         preferredDateFormat = preferredDateFormat.replace(/E{1,3}/, "EEE"); //handle same E, EE, or EEE bug
-        const datePage = getDateForPage(new Date(), preferredDateFormat);
+        const rawDatePage = getDateForPage(new Date(), preferredDateFormat);
+        const datePage = logseq.settings?.plainTextDate
+          ? rawDatePage.replace(/[\[\]]/g, "")
+          : rawDatePage;
 
         updateProperties[logseq.settings?.completedDateProperty] = datePage;
       }
